@@ -11,6 +11,10 @@
     "binding": "ASSETS"
   },
   // 영상 목록·태그 저장소. id를 안 적으면 첫 배포 때 Cloudflare가 자동으로 만들어 연결해요.
+  // 인스타 토큰: 계정 공용 Secrets Store의 IG_TOKEN을 가져다 씀 (insta-status 등과 같은 값)
+  "secrets_store_secrets": [
+    { "binding": "IG_TOKEN_STORE", "store_id": "c22cd0394aa74d5e871911a57a6e002b", "secret_name": "IG_TOKEN" }
+  ],
   "kv_namespaces": [
     { "binding": "CATALOG" }
   ],

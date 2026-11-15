@@ -3,7 +3,8 @@
 //
 // 필요한 설정 (Cloudflare 대시보드 > Worker > 설정)
 //   KV 바인딩  : CATALOG   (wrangler.jsonc에 적혀 있어 배포 때 자동으로 만들어져요)
-//   시크릿     : IG_TOKEN  (insta-status에 넣은 것과 같은 인스타 토큰)
+//   인스타 토큰 : Cloudflare Secrets Store의 IG_TOKEN (wrangler.jsonc의 IG_TOKEN_STORE 연결)
+//               — 토큰이 바뀌면 Secrets Store 한 곳만 고치면 돼요. (예전 방식인 Worker 시크릿 IG_TOKEN도 있으면 그걸 대신 써요)
 //   시크릿     : ADMIN_KEY (관리자 화면에 들어갈 때 쓸 나만의 비밀 문구)
 //   (선택) 크론 트리거: 하루 1번 → 새 영상을 자동으로 가져와 태그 초안 생성
 //
@@ -20,8 +21,16 @@ function cleanToken(t) {
 }
 
 // 토큰 종류에 맞춰 연결: IG... = 인스타 로그인 토큰, EAA... = 페이스북 토큰(연결된 인스타 비즈니스 계정 사용)
+// 토큰 읽기: Secrets Store(공용 보관함) 먼저, 없으면 이 Worker의 시크릿 IG_TOKEN
+async function readToken(env) {
+  if (env.IG_TOKEN_STORE && typeof env.IG_TOKEN_STORE.get === 'function') {
+    try { const v = await env.IG_TOKEN_STORE.get(); if (v) return v; } catch (e) { /* 아래 예전 방식으로 */ }
+  }
+  return env.IG_TOKEN;
+}
+
 async function connect(env) {
-  const token = cleanToken(env.IG_TOKEN);
+  const token = cleanToken(await readToken(env));
   if (!token) throw new Error('IG_TOKEN 시크릿이 등록되지 않았습니다.');
   const q = (path) => path + (path.indexOf('?') >= 0 ? '&' : '?') + 'access_token=' + encodeURIComponent(token);
   if (!token.startsWith('EAA')) return { base: IG, user: 'me', q };
@@ -165,7 +174,7 @@ async function igGet(u) {
     if (/parse access token|Invalid OAuth/i.test(m)) {
       throw new Error('토큰을 읽을 수 없습니다. Cloudflare의 IG_TOKEN 값이 잘렸거나 다른 글자가 섞였는지 확인해 주세요. (인스타 응답: ' + m + ')');
     }
-    if (/expired|Session has expired/i.test(m)) throw new Error('토큰이 만료됐습니다. Meta 개발자 페이지에서 새로 발급해 IG_TOKEN에 넣어 주세요.');
+    if (/expired|Session has expired/i.test(m)) throw new Error('토큰이 만료됐습니다. Meta 개발자 페이지에서 새로 발급해 Cloudflare Secrets Store의 IG_TOKEN에 넣어 주세요.');
     throw new Error('인스타 API 오류: ' + m);
   }
   return j;
