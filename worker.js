@@ -381,7 +381,7 @@ const EMBED_CSS = String.raw`
 .lc-chip.on{background:#1f4bff;border-color:#1f4bff;color:#fff}
 .lc-chip.on small{color:#cfd9ff}
 .lc-count{font-size:13px;color:#667085;margin-top:14px}
-.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px;margin-top:14px}
+.lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(150px,calc((100% - 48px)/5)),1fr));gap:14px 12px;margin-top:14px}
 .lc-card{color:inherit;text-decoration:none;display:block}
 .lc-ph{aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#eef0f4}
 .lc-ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -402,7 +402,7 @@ var ORIGIN = script && script.src ? new URL(script.src).origin : '';
 var root = document.getElementById('lucas-catalog');
 if (!root) return;
 var SYNC = root.getAttribute('data-sync') === '1';
-var PAGE = parseInt(root.getAttribute('data-page-size'), 10) || 12;
+var PAGE = parseInt(root.getAttribute('data-page-size'), 10) || 10; // 한 줄 최대 5개 × 2줄
 var DATA = [], S = { q: '', c: '', city: '', t: '', k: '' }, shown = PAGE;
 document.head.appendChild(el('style', { text: /*EMBED_CSS*/ }));
 root.className = (root.className + ' lc').trim();
