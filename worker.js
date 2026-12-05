@@ -6,11 +6,11 @@
 //   인스타 토큰 : Cloudflare Secrets Store의 IG_TOKEN (wrangler.jsonc의 IG_TOKEN_STORE 연결)
 //               — 토큰이 바뀌면 Secrets Store 한 곳만 고치면 돼요. (예전 방식인 Worker 시크릿 IG_TOKEN도 있으면 그걸 대신 써요)
 //   시크릿     : ADMIN_KEY (관리자 화면에 들어갈 때 쓸 나만의 비밀 문구)
-//   (선택) 크론 트리거: 하루 1번 → 새 영상을 자동으로 가져와 태그 초안 생성
+//   크론 트리거: 1시간마다 → 새 영상을 자동으로 가져와 자동 태그로 바로 공개 (태그는 /admin에서 나중에 수정)
 //
 // 주소
 //   /embed.js  홈페이지에 검색 화면을 끼워 넣는 스크립트
-//   /admin   태그 확정용 관리자 화면
+//   /admin   태그 수정·검토용 관리자 화면 (검토 전에도 영상은 이미 공개됨)
 
 const IG = 'https://graph.instagram.com/v23.0';
 const FB = 'https://graph.facebook.com/v23.0';
@@ -294,7 +294,7 @@ export default {
 
       if (p === '/api/catalog') {
         const [videos, tags] = await Promise.all([getVideos(env), getTags(env)]);
-        const items = merged(videos, tags).filter((v) => v.confirmed && !v.hidden)
+        const items = merged(videos, tags).filter((v) => !v.hidden) // 확정 전(자동 태그)이라도 바로 공개 — 숨긴 것만 제외
           .map((v) => ({ id: v.id, date: v.date, link: v.link, title: v.title, country: v.country,
             city: v.city, topics: v.topics, flags: v.flags, caption: v.caption, kind: v.kind }));
         return json({ items }, 200, { 'cache-control': 'public, max-age=60', 'access-control-allow-origin': '*' });
@@ -536,7 +536,7 @@ const ADMIN_HTML = String.raw`<!doctype html>
 
 </style></head><body><div class="wrap">
 <h1><span>카탈로그 관리</span></h1>
-<p class="sub">초안 태그를 고친 뒤 "확정"을 누르면 공개 페이지에 올라갑니다. 확정 전 영상은 공개되지 않습니다.</p>
+<p class="sub">새 영상은 자동 태그로 바로 공개됩니다. 태그를 고친 뒤 "확정"을 누르면 검토 완료로 표시돼요. 빼고 싶은 영상은 "공개 페이지에서 숨기기"를 체크하고 저장하세요.</p>
 <div id="login">
   <div class="bar"><input id="key" type="password" placeholder="관리자 키 (ADMIN_KEY)"><button class="btn" id="enter">들어가기</button></div>
 </div>
@@ -677,7 +677,7 @@ function rowEl(v) {
   return el('div', { cls: 'row' + (v.confirmed ? ' done' : '') }, [
     el('a', { href: v.link, target: '_blank', rel: 'noopener' }, [el('img', { src: '/thumb/' + v.id, alt: '', loading: 'lazy' })]),
     el('div', {}, [
-      el('div', { cls: 'meta', text: String(v.date).slice(0, 10) + ' · ' + (v.kind || '영상') + (v.confirmed ? ' · 확정됨' : ' · 초안') }),
+      el('div', { cls: 'meta', text: String(v.date).slice(0, 10) + ' · ' + (v.kind || '영상') + (v.hidden ? ' · 숨김' : ' · 공개 중') + (v.confirmed ? ' · 확정됨' : ' · 자동 태그(검토 전)') }),
       cap,
       el('div', { cls: 'fields' }, [field('title', '제목')]),
       placeBox, topicBox, acts
@@ -687,7 +687,7 @@ function rowEl(v) {
 function render() {
   var todo = DATA.filter(function (v) { return !v.confirmed; }).length;
   var views = document.getElementById('views'); views.textContent = '';
-  [['todo', '미확정 ' + todo], ['done', '확정 ' + (DATA.length - todo)], ['all', '전체 ' + DATA.length]].forEach(function (p) {
+  [['todo', '검토 전 ' + todo], ['done', '확정 ' + (DATA.length - todo)], ['all', '전체 ' + DATA.length]].forEach(function (p) {
     views.appendChild(el('button', { cls: 'chip' + (VIEW === p[0] ? ' on' : ''), text: p[1], onclick: function () { VIEW = p[0]; render(); } }));
   });
   var list = document.getElementById('list'); list.textContent = '';
@@ -702,7 +702,7 @@ document.getElementById('enter').addEventListener('click', function () {
 document.getElementById('q').addEventListener('input', function (e) { Q = e.target.value.trim(); render(); });
 document.getElementById('sync').addEventListener('click', function (e) {
   e.target.disabled = true; msg('인스타에서 가져오는 중…');
-  api('sync', {}).then(function (j) { return load().then(function () { msg('영상 ' + j.total + '개 확인, 새 초안 ' + j.added + '개'); }); })
+  api('sync', {}).then(function (j) { return load().then(function () { msg('영상 ' + j.total + '개 확인, 새로 공개된 영상 ' + j.added + '개'); }); })
     .catch(function (err) { msg('가져오기 실패: ' + err.message); })
     .then(function () { e.target.disabled = false; });
 });
