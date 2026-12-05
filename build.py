@@ -254,8 +254,8 @@ def page(lang):
       </div>
       <div class="ct-actions">
         <div class="ct-btns">
-          <a class="btn neon" id="mailBtn" href="mailto:{e(C['email'].strip())}" data-email="{e(C['email'].strip())}"><svg class="ct-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5 12 13.5l8.5-6"/></svg>{t['ct_btn'].replace('✉', '').strip()}</a>
           <a class="ct-kit" href="{pre}mediakit/#{lang}">{t.get('ct_mediakit', 'View media kit →' if lang == 'en' else '미디어킷 보기 →')}</a>
+          <a class="btn neon" id="mailBtn" href="mailto:{e(C['email'].strip())}" data-email="{e(C['email'].strip())}"><svg class="ct-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5 12 13.5l8.5-6"/></svg>{t['ct_btn'].replace('✉', '').strip()}</a>
         </div>
         <button type="button" class="ct-copy" id="mailCopy" data-email="{e(C['email'].strip())}" data-done="{e(t.get('ct_copied', '복사했어요 ✓'))}">{e(C['email'].strip())} · {e(t.get('ct_copy', '주소 복사'))}</button>
       </div>
