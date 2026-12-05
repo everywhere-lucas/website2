@@ -6,7 +6,7 @@
 //   인스타 토큰 : Cloudflare Secrets Store의 IG_TOKEN (wrangler.jsonc의 IG_TOKEN_STORE 연결)
 //               — 토큰이 바뀌면 Secrets Store 한 곳만 고치면 돼요. (예전 방식인 Worker 시크릿 IG_TOKEN도 있으면 그걸 대신 써요)
 //   시크릿     : ADMIN_KEY (관리자 화면에 들어갈 때 쓸 나만의 비밀 문구)
-//   크론 트리거: 1시간마다 → 새 영상을 자동으로 가져와 자동 태그로 바로 공개 (태그는 /admin에서 나중에 수정)
+//   크론 트리거: 하루 2번 → 새 영상을 자동으로 가져와 자동 태그로 바로 공개 (태그는 /admin에서 나중에 수정)
 //
 // 주소
 //   /embed.js  홈페이지에 검색 화면을 끼워 넣는 스크립트
