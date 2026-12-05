@@ -450,6 +450,12 @@ function chipRow(label, pairs, cur, pick) {
 function render() {
   writeParams();
   filters.textContent = '';
+  // 순서: 형식 → 국가 → (도시) → 주제
+  var kinds = countBy(DATA.filter(function (v) { return match(v, 'k'); }), function (v) { return v.kind; });
+  if (kinds.length > 1 || S.k) {
+    var d = chipRow('형식', kinds, S.k, function (x) { S.k = x; shown = PAGE; render(); });
+    if (d) filters.appendChild(d);
+  }
   var a = chipRow('국가', countBy(DATA.filter(function (v) { return match(v, 'c'); }), function (v) { return v.country; }), S.c,
     function (x) { S.c = x; S.city = ''; shown = PAGE; render(); });
   if (a) filters.appendChild(a);
@@ -461,11 +467,6 @@ function render() {
   var c = chipRow('주제', countBy(DATA.filter(function (v) { return match(v, 't'); }), function (v) { return v.topics; }), S.t,
     function (x) { S.t = x; shown = PAGE; render(); });
   if (c) filters.appendChild(c);
-  var kinds = countBy(DATA.filter(function (v) { return match(v, 'k'); }), function (v) { return v.kind; });
-  if (kinds.length > 1 || S.k) {
-    var d = chipRow('형식', kinds, S.k, function (x) { S.k = x; shown = PAGE; render(); });
-    if (d) filters.appendChild(d);
-  }
 
   var list = DATA.filter(function (v) { return match(v); });
   grid.textContent = '';
